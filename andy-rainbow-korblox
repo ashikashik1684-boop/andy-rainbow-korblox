@@ -1,0 +1,426 @@
+--[[
+ ════════════════════════════════════════════════════════
+   ANDY KORBLOX - RAINBOW UI (BALL VERSION)
+ ════════════════════════════════════════════════════════
+--]]
+
+local Players    = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local RS        = game:GetService("ReplicatedStorage")
+local CoreGui   = game:GetService("CoreGui")
+local UIS       = game:GetService("UserInputService")
+local LP        = Players.LocalPlayer
+
+-- Asset IDs
+local HEAD_ID     = 99223542650102
+local KORBLOX_ID  = 139607718
+local CROWN_ID    = 10159600649
+local FAIRY_ID    = 141742418
+local ICE_HORN_ID = 74891470
+local TOX_HORN_ID = 1744060292
+local RED_HORN_ID = 215718515
+local HPB_ID      = 10159610478
+local TC_ID       = 10159617728
+
+-- States
+local States = {
+    Headless = false,
+    Korblox  = false,
+    IceHorn  = false,
+    ToxHorn  = false,
+    RedHorn  = false,
+    HPB      = false,
+    TC       = false,
+    Crown    = false,
+    Fairy    = false
+}
+
+-- ScreenGui Setup
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "AndyUI"
+ScreenGui.ResetOnSpawn = false
+
+pcall(function() ScreenGui.Parent = CoreGui end)
+if not ScreenGui.Parent then ScreenGui.Parent = LP:WaitForChild("PlayerGui") end
+
+-- ========== RAINBOW COLOR FUNCTION ==========
+local function getRainbowColor(offset)
+    local t = tick() * 0.5 + (offset or 0)
+    return Color3.fromHSV(t % 1, 1, 1)
+end
+
+-- ========== MAIN BUTTON (BALL SHAPE) ==========
+local MainButton = Instance.new("TextButton")
+MainButton.Name = "MainButton"
+MainButton.Size = UDim2.new(0, 55, 0, 55)
+MainButton.Position = UDim2.new(0.03, 0, 0.35, 0)
+MainButton.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+MainButton.Text = "ANDY"
+MainButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+MainButton.TextSize = 14
+MainButton.Font = Enum.Font.GothamBold
+MainButton.Active = true
+MainButton.Parent = ScreenGui
+
+-- Ball shape (fully rounded)
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(1, 0) -- 1 = fully rounded
+MainCorner.Parent = MainButton
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(255, 0, 0)
+MainStroke.Thickness = 2
+MainStroke.Parent = MainButton
+
+-- ========== PANEL (ROUNDED) ==========
+local Panel = Instance.new("Frame")
+Panel.Name = "MainPanel"
+Panel.Size = UDim2.new(0, 190, 0, 290)
+Panel.Position = UDim2.new(0.5, -95, 0.15, 0)
+Panel.BackgroundColor3 = Color3.fromRGB(10, 10, 20)
+Panel.BorderSizePixel = 0
+Panel.Visible = false
+Panel.Active = true
+Panel.Parent = ScreenGui
+
+local PanelCorner = Instance.new("UICorner")
+PanelCorner.CornerRadius = UDim.new(0, 12) -- Rounded corners
+PanelCorner.Parent = Panel
+
+local PanelStroke = Instance.new("UIStroke")
+PanelStroke.Color = Color3.fromRGB(255, 0, 0)
+PanelStroke.Thickness = 2
+PanelStroke.Parent = Panel
+
+-- ========== HEADER ==========
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 32)
+Header.Position = UDim2.new(0, 0, 0, 0)
+Header.BackgroundColor3 = Color3.fromRGB(15, 15, 30)
+Header.BackgroundTransparency = 0.3
+Header.BorderSizePixel = 0
+Header.Parent = Panel
+
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.CornerRadius = UDim.new(0, 12)
+HeaderCorner.Parent = Header
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -90, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "🌈 ANDY"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 13
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Active = true
+Title.Parent = Header
+
+-- Close Button
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 45, 0, 22)
+CloseBtn.Position = UDim2.new(1, -52, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 30, 30)
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 13
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Parent = Header
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(1, 0) -- Fully rounded close button
+CloseCorner.Parent = CloseBtn
+
+-- Minimize Button
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 25, 0, 22)
+MinBtn.Position = UDim2.new(1, -82, 0, 5)
+MinBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+MinBtn.Text = "−"
+MinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinBtn.TextSize = 16
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.Parent = Header
+
+local MinCorner = Instance.new("UICorner")
+MinCorner.CornerRadius = UDim.new(1, 0) -- Fully rounded minimize button
+MinCorner.Parent = MinBtn
+
+-- Divider
+local Divider = Instance.new("Frame")
+Divider.Size = UDim2.new(1, -16, 0, 1)
+Divider.Position = UDim2.new(0, 8, 0, 32)
+Divider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Divider.BackgroundTransparency = 0.3
+Divider.BorderSizePixel = 0
+Divider.Parent = Panel
+
+-- ========== SCROLLING TOGGLES ==========
+local Scroll = Instance.new("ScrollingFrame")
+Scroll.Size = UDim2.new(1, -12, 1, -46)
+Scroll.Position = UDim2.new(0, 6, 0, 38)
+Scroll.BackgroundTransparency = 1
+Scroll.BorderSizePixel = 0
+Scroll.ScrollBarThickness = 2
+Scroll.ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255)
+Scroll.Parent = Panel
+
+local Layout = Instance.new("UIListLayout")
+Layout.SortOrder = Enum.SortOrder.LayoutOrder
+Layout.Padding = UDim.new(0, 4)
+Layout.Parent = Scroll
+
+Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    Scroll.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y + 8)
+end)
+
+-- ========== DRAGGING SYSTEM ==========
+local function makeDraggable(guiObject)
+    local dragging, dragInput, dragStart, startPos
+
+    guiObject.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = guiObject.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    guiObject.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            guiObject.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+makeDraggable(MainButton)
+makeDraggable(Panel)
+
+MainButton.MouseButton1Click:Connect(function()
+    Panel.Visible = not Panel.Visible
+end)
+
+MinBtn.MouseButton1Click:Connect(function()
+    Panel.Visible = false
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- ========== CATALOG FUNCTIONS ==========
+local function applyCatalogProperty(prop, assetId)
+    local r = RS:FindFirstChild("CatalogOnApplyToRealHumanoid", true)
+    if r then
+        pcall(function()
+            r:FireServer({["Property"] = prop, ["AssetId"] = assetId})
+        end)
+        pcall(function()
+            if prop ~= "Head" and prop ~= "RightLeg" then
+                r:FireServer({["Property"] = "Accessory", ["AssetId"] = assetId})
+                r:FireServer({["Type"] = "Accessory", ["AssetId"] = assetId})
+            end
+        end)
+    end
+end
+
+local _cache = {}
+local function loadAsset(id)
+    if _cache[id] then return _cache[id]:Clone() end
+    local obj = nil
+    pcall(function()
+        local prev = (getidentity and getidentity()) or 2
+        if setidentity then setidentity(6) end
+        local list = game:GetObjects("rbxassetid://" .. id)
+        if setidentity then setidentity(prev) end
+        if list and #list > 0 then
+            local o = list[1]
+            obj = (o:IsA("Accessory") or o:IsA("Hat")) and o
+               or o:FindFirstChildWhichIsA("Accessory", true)
+               or o:FindFirstChildWhichIsA("Hat", true)
+        end
+    end)
+    if obj then 
+        _cache[id] = obj 
+        return obj:Clone()
+    end
+    return nil
+end
+
+local function toggleItem(id, propName, name, state)
+    States[name] = state
+    applyCatalogProperty(propName, state and id or 0)
+
+    local char = LP.Character
+    if not char then return end
+
+    local existing = char:FindFirstChild(name)
+    if not state then
+        if existing then existing:Destroy() end
+        return
+    end
+
+    if existing or propName == "Head" or propName == "RightLeg" then return end
+
+    local head = char:WaitForChild("Head", 5)
+    if not head then return end
+
+    local acc = loadAsset(id)
+    if not acc then return end
+
+    acc.Name = name
+    local handle = acc:FindFirstChild("Handle") or acc:FindFirstChildWhichIsA("BasePart", true)
+    if handle then
+        handle.CanCollide = false
+        handle.Anchored = false
+        handle.LocalTransparencyModifier = 0
+        handle.Transparency = 0
+
+        local hatAtt = handle:FindFirstChildOfClass("Attachment")
+        local headAtt = hatAtt and head:FindFirstChild(hatAtt.Name) or head:FindFirstChild("HatAttachment")
+
+        local weld = Instance.new("Weld")
+        weld.Name = name .. "Weld"
+        weld.Part0 = handle
+        weld.Part1 = head
+
+        if hatAtt and headAtt then
+            weld.C0 = hatAtt.CFrame
+            weld.C1 = headAtt.CFrame
+        else
+            weld.C0 = CFrame.new(0, 0, 0)
+            weld.C1 = CFrame.new(0, 0.5, 0)
+        end
+
+        weld.Parent = handle
+        acc.Parent = char
+    end
+end
+
+-- ========== TOGGLE BUTTONS WITH RAINBOW EFFECT ==========
+local function createToggle(text, order, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -4, 0, 28)
+    btn.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+    btn.Text = "  " .. text
+    btn.TextColor3 = Color3.fromRGB(200, 200, 220)
+    btn.TextSize = 11
+    btn.Font = Enum.Font.GothamMedium
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.LayoutOrder = order
+    btn.Parent = Scroll
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 6) -- Rounded toggle buttons
+    corner.Parent = btn
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(60, 60, 80)
+    stroke.Thickness = 1
+    stroke.Parent = btn
+
+    -- Toggle Indicator (Rainbow Circle)
+    local indicator = Instance.new("Frame")
+    indicator.Size = UDim2.new(0, 14, 0, 14)
+    indicator.Position = UDim2.new(1, -22, 0.5, -7)
+    indicator.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+    indicator.BorderSizePixel = 0
+    indicator.Parent = btn
+
+    local indCorner = Instance.new("UICorner")
+    indCorner.CornerRadius = UDim.new(1, 0) -- Fully rounded indicator
+    indCorner.Parent = indicator
+
+    local indStroke = Instance.new("UIStroke")
+    indStroke.Color = Color3.fromRGB(100, 100, 120)
+    indStroke.Thickness = 1
+    indStroke.Parent = indicator
+
+    local enabled = false
+    btn.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        if enabled then
+            btn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            stroke.Color = Color3.fromRGB(255, 255, 255)
+            stroke.Thickness = 1.5
+            indicator.BackgroundColor3 = getRainbowColor(0)
+            indStroke.Color = getRainbowColor(0.3)
+        else
+            btn.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+            btn.TextColor3 = Color3.fromRGB(200, 200, 220)
+            stroke.Color = Color3.fromRGB(60, 60, 80)
+            stroke.Thickness = 1
+            indicator.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+            indStroke.Color = Color3.fromRGB(100, 100, 120)
+        end
+        callback(enabled)
+    end)
+end
+
+-- ========== SETUP TOGGLES ==========
+createToggle("HEADLESS", 1, function(val) toggleItem(HEAD_ID, "Head", "Headless", val) end)
+createToggle("KORBLOX", 2, function(val) toggleItem(KORBLOX_ID, "RightLeg", "Korblox", val) end)
+createToggle("ICE HORN", 3, function(val) toggleItem(ICE_HORN_ID, "HatAccessory", "IceHorn", val) end)
+createToggle("TOX HORN", 4, function(val) toggleItem(TOX_HORN_ID, "HatAccessory", "ToxHorn", val) end)
+createToggle("RED HORN", 5, function(val) toggleItem(RED_HORN_ID, "HatAccessory", "RedHorn", val) end)
+createToggle("HPB", 6, function(val) toggleItem(HPB_ID, "HatAccessory", "HPB", val) end)
+createToggle("TC", 7, function(val) toggleItem(TC_ID, "HatAccessory", "TC", val) end)
+createToggle("CROWN", 8, function(val) toggleItem(CROWN_ID, "HatAccessory", "Crown", val) end)
+createToggle("FAIRY", 9, function(val) toggleItem(FAIRY_ID, "BackAccessory", "Fairy", val) end)
+
+-- ========== RAINBOW LOOP FOR BORDERS ==========
+local function rainbowLoop()
+    while wait(0.05) do
+        if Panel.Visible then
+            local color = getRainbowColor(0)
+            local color2 = getRainbowColor(0.3)
+            local color3 = getRainbowColor(0.6)
+            
+            -- Main button border (ball)
+            MainStroke.Color = color
+            
+            -- Panel border
+            PanelStroke.Color = color2
+            
+            -- Divider color
+            Divider.BackgroundColor3 = color3
+        end
+    end
+end
+
+-- Start rainbow loop
+coroutine.wrap(rainbowLoop)()
+
+-- ========== AUTO RE-APPLY ==========
+LP.CharacterAdded:Connect(function(char)
+    task.wait(1)
+    for name, enabled in pairs(States) do
+        if enabled then
+            if name == "Headless" then toggleItem(HEAD_ID, "Head", "Headless", true) end
+            if name == "Korblox" then toggleItem(KORBLOX_ID, "RightLeg", "Korblox", true) end
+            if name == "IceHorn" then toggleItem(ICE_HORN_ID, "HatAccessory", "IceHorn", true) end
+            if name == "ToxHorn" then toggleItem(TOX_HORN_ID, "HatAccessory", "ToxHorn", true) end
+            if name == "RedHorn" then toggleItem(RED_HORN_ID, "HatAccessory", "RedHorn", true) end
+            if name == "HPB" then toggleItem(HPB_ID, "HatAccessory", "HPB", true) end
+            if name == "TC" then toggleItem(TC_ID, "HatAccessory", "TC", true) end
+            if name == "Crown" then toggleItem(CROWN_ID, "HatAccessory", "Crown", true) end
+            if name == "Fairy" then toggleItem(FAIRY_ID, "BackAccessory", "Fairy", true) end
+        end
+    end
+end)
